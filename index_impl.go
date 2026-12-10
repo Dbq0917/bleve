@@ -16,6 +16,7 @@ package bleve
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -1108,6 +1109,10 @@ func LoadAndHighlightFields(hit *search.DocumentMatch, req *SearchRequest,
 						if f == "*" || docF.Name() == f {
 							var value interface{}
 							switch docF := docF.(type) {
+							case *document.IntegerField:
+								// json.Number serializes the original decimal digits
+								// as a JSON number without float64 rounding.
+								value = json.Number(docF.Decimal())
 							case index.TextField:
 								value = docF.Text()
 							case index.NumericField:

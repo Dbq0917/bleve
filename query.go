@@ -177,6 +177,23 @@ func NewNumericRangeInclusiveQuery(min, max *float64, minInclusive, maxInclusive
 	return query.NewNumericRangeInclusiveQuery(min, max, minInclusive, maxInclusive)
 }
 
+// NewIntegerRangeQuery creates a precision-safe range query over an "integer"
+// field. The minimum is inclusive and the maximum is exclusive.
+func NewIntegerRangeQuery(min, max *int64) *query.IntegerRangeQuery {
+	return query.NewIntegerRangeQuery(min, max)
+}
+
+// NewIntegerRangeInclusiveQuery creates a precision-safe integer range query
+// with explicit endpoint inclusion.
+func NewIntegerRangeInclusiveQuery(min, max *int64, minInclusive, maxInclusive *bool) *query.IntegerRangeQuery {
+	return query.NewIntegerRangeInclusiveQuery(min, max, minInclusive, maxInclusive)
+}
+
+// NewIntegerExactQuery creates an exact match query for an integer identifier.
+func NewIntegerExactQuery(value int64) *query.IntegerRangeQuery {
+	return query.NewIntegerExactQuery(value)
+}
+
 // NewTermRangeQuery creates a new Query for ranges
 // of text terms.
 // Either, but not both endpoints can be "".

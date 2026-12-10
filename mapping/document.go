@@ -18,8 +18,10 @@ import (
 	"encoding"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net"
 	"reflect"
+	"strconv"
 	"time"
 
 	"github.com/blevesearch/bleve/v2/document"
@@ -104,7 +106,7 @@ func (dm *DocumentMapping) Validate(cache *registry.Cache,
 
 func validateFieldType(field *FieldMapping) error {
 	switch field.Type {
-	case "text", "datetime", "number", "boolean", "geopoint", "geoshape", "geoshape_v2", "IP":
+	case "text", "datetime", "number", "integer", "boolean", "geopoint", "geoshape", "geoshape_v2", "IP":
 		return nil
 	default:
 		return fmt.Errorf("field: '%s', unknown field type: '%s'",
@@ -517,14 +519,27 @@ func (dm *DocumentMapping) walkDocument(data interface{}, path []string, indexes
 	case reflect.String:
 		dm.processProperty(val.String(), path, indexes, context)
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		dm.processProperty(float64(val.Int()), path, indexes, context)
+		dm.processProperty(val.Interface(), path, indexes, context)
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		dm.processProperty(float64(val.Uint()), path, indexes, context)
+		dm.processProperty(val.Interface(), path, indexes, context)
 	case reflect.Float32, reflect.Float64:
 		dm.processProperty(float64(val.Float()), path, indexes, context)
 	case reflect.Bool:
 		dm.processProperty(val.Bool(), path, indexes, context)
 	}
+}
+
+func integerFieldMappings(docMapping *DocumentMapping) []*FieldMapping {
+	if docMapping == nil {
+		return nil
+	}
+	var rv []*FieldMapping
+	for _, fieldMapping := range docMapping.Fields {
+		if fieldMapping.Type == "integer" {
+			rv = append(rv, fieldMapping)
+		}
+	}
+	return rv
 }
 
 func (dm *DocumentMapping) processProperty(property interface{}, path []string, indexes []uint64, context *walkContext) {
@@ -582,10 +597,24 @@ func (dm *DocumentMapping) processProperty(property interface{}, path []string, 
 			}
 		}
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		for _, fieldMapping := range integerFieldMappings(subDocMapping) {
+			fieldMapping.processInteger(propertyValue.Int(), pathString, path, indexes, context)
+		}
 		dm.processProperty(float64(propertyValue.Int()), path, indexes, context)
 		return
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		dm.processProperty(float64(propertyValue.Uint()), path, indexes, context)
+		uintValue := propertyValue.Uint()
+		if uintValue <= math.MaxInt64 {
+			for _, fieldMapping := range integerFieldMappings(subDocMapping) {
+				fieldMapping.processInteger(int64(uintValue), pathString, path, indexes, context)
+			}
+		} else {
+			decimal := strconv.FormatUint(uintValue, 10)
+			for _, fieldMapping := range integerFieldMappings(subDocMapping) {
+				fieldMapping.processIntegerText(decimal, pathString, path, indexes, context)
+			}
+		}
+		dm.processProperty(float64(uintValue), path, indexes, context)
 		return
 	case reflect.Float64, reflect.Float32:
 		propertyValFloat := propertyValue.Float()

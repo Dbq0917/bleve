@@ -726,6 +726,8 @@ func decodeFieldType(typ byte, name string, pos []uint64, value []byte) document
 		return document.NewTextField(name, pos, value)
 	case 'n':
 		return document.NewNumericFieldFromBytes(name, pos, value)
+	case 'q':
+		return document.NewIntegerFieldFromBytes(name, pos, value)
 	case 'd':
 		return document.NewDateTimeFieldFromBytes(name, pos, value)
 	case 'b':

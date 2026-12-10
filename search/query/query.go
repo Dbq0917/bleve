@@ -142,6 +142,15 @@ func ParseQuery(input []byte) (Query, error) {
 		return NewMatchNoneQuery(), nil
 	}
 
+	if _, hasIntegerRange := tmp["integer_range"]; hasIntegerRange {
+		var rv IntegerRangeQuery
+		err := util.UnmarshalJSON(input, &rv)
+		if err != nil {
+			return nil, err
+		}
+		return &rv, nil
+	}
+
 	_, hasFuzziness := tmp["fuzziness"]
 	_, isMatchQuery := tmp["match"]
 	_, isMatchPhraseQuery := tmp["match_phrase"]

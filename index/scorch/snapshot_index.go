@@ -546,6 +546,8 @@ func (is *IndexSnapshot) Document(id string) (rv index.Document, err error) {
 			rvd.AddField(document.NewTextField(name, arrayPos, value))
 		case 'n':
 			rvd.AddField(document.NewNumericFieldFromBytes(name, arrayPos, value))
+		case 'q':
+			rvd.AddField(document.NewIntegerFieldFromBytes(name, arrayPos, value))
 		case 'i':
 			rvd.AddField(document.NewIPFieldFromBytes(name, arrayPos, value))
 		case 'd':

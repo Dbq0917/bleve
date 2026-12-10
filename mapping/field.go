@@ -132,6 +132,19 @@ func NewNumericFieldMapping() *FieldMapping {
 	}
 }
 
+// NewIntegerFieldMapping returns a default field mapping for exact signed
+// 64-bit integers such as auto-increment order identifiers. Unlike "number",
+// values are never rounded through float64.
+func NewIntegerFieldMapping() *FieldMapping {
+	return &FieldMapping{
+		Type:         "integer",
+		Store:        true,
+		Index:        true,
+		IncludeInAll: true,
+		DocValues:    true,
+	}
+}
+
 func newNumericFieldMappingDynamic(im *IndexMappingImpl) *FieldMapping {
 	rv := NewNumericFieldMapping()
 	rv.Store = im.StoreDynamic
@@ -277,6 +290,8 @@ func (fm *FieldMapping) processString(propertyValueString string, pathString str
 		if ip != nil {
 			fm.processIP(ip, pathString, path, indexes, context)
 		}
+	case "integer":
+		fm.processIntegerText(propertyValueString, pathString, path, indexes, context)
 	}
 }
 
@@ -290,6 +305,40 @@ func (fm *FieldMapping) processFloat64(propertyValFloat float64, pathString stri
 		if !fm.IncludeInAll {
 			context.excludedFromAll = append(context.excludedFromAll, fieldName)
 		}
+	}
+}
+
+func (fm *FieldMapping) processInteger(propertyValueInt int64, pathString string, path []string, indexes []uint64, context *walkContext) {
+	if fm.Type != "integer" {
+		return
+	}
+
+	fieldName := getFieldName(pathString, path, fm)
+	field := document.NewIntegerFieldWithIndexingOptions(fieldName, indexes,
+		propertyValueInt, fm.Options())
+	context.doc.AddField(field)
+
+	if !fm.IncludeInAll {
+		context.excludedFromAll = append(context.excludedFromAll, fieldName)
+	}
+}
+
+func (fm *FieldMapping) processIntegerText(propertyValueString string, pathString string, path []string, indexes []uint64, context *walkContext) {
+	if fm.Type != "integer" {
+		return
+	}
+
+	fieldName := getFieldName(pathString, path, fm)
+	field, err := document.NewIntegerFieldFromDecimal(fieldName, indexes,
+		propertyValueString, fm.Options())
+	if err != nil {
+		logger.Printf("could not index integer field %s: %v", fieldName, err)
+		return
+	}
+	context.doc.AddField(field)
+
+	if !fm.IncludeInAll {
+		context.excludedFromAll = append(context.excludedFromAll, fieldName)
 	}
 }
 

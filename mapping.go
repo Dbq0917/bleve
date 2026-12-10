@@ -70,6 +70,12 @@ func NewNumericFieldMapping() *mapping.FieldMapping {
 	return mapping.NewNumericFieldMapping()
 }
 
+// NewIntegerFieldMapping returns a field mapping for exact signed 64-bit
+// integer identifiers and ranges, without float64 precision loss.
+func NewIntegerFieldMapping() *mapping.FieldMapping {
+	return mapping.NewIntegerFieldMapping()
+}
+
 // NewDateTimeFieldMapping returns a default field mapping for dates
 func NewDateTimeFieldMapping() *mapping.FieldMapping {
 	return mapping.NewDateTimeFieldMapping()

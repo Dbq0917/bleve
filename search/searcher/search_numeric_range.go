@@ -55,6 +55,13 @@ func NewNumericRangeSearcher(ctx context.Context, indexReader index.IndexReader,
 		maxInt64--
 	}
 
+	return newPrefixCodedInt64RangeSearcher(ctx, indexReader, minInt64, maxInt64,
+		field, boost, options)
+}
+
+func newPrefixCodedInt64RangeSearcher(ctx context.Context, indexReader index.IndexReader,
+	minInt64, maxInt64 int64, field string, boost float64,
+	options search.SearcherOptions) (search.Searcher, error) {
 	var fieldDict index.FieldDictContains
 	var dictBytesRead uint64
 	var isIndexed filterFunc
@@ -85,8 +92,6 @@ func NewNumericRangeSearcher(ctx context.Context, indexReader index.IndexReader,
 	}
 
 	if len(terms) < 1 {
-		// reporting back the IO stats with respect to the dictionary
-		// loaded, using the context
 		if ctx != nil {
 			reportIOStats(ctx, dictBytesRead)
 			search.RecordSearchCost(ctx, search.AddM, dictBytesRead)

@@ -179,6 +179,11 @@ query := bleve.NewNumericRangeQuery(&minPrice, &maxPrice)
 query.SetField("price")
 ```
 
+For signed 64-bit identifiers above JavaScript's safe integer limit
+(`9007199254740991`), use `bleve.NewIntegerFieldMapping()` and
+`bleve.NewIntegerRangeQuery` / `bleve.NewIntegerExactQuery`; see
+[Exact integer identifiers and zero-gap rebuilds](exact_integer_identifiers.md).
+
 ## Advanced Index Configuration
 
 ### Custom Field Mapping
